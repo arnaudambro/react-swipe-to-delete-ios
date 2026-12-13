@@ -1,6 +1,6 @@
 # react-swipe-to-delete-ios
 
-![Version](https://img.shields.io/badge/version-2.1.0-blue)
+![Version](https://img.shields.io/badge/version-2.2.0-blue)
 
 A simple React component to reproduce the way iOS deletes an item in a list. 0 dependency.
 [Demo](https://arnaudambro.github.io/react-swipe-to-delete-ios)
@@ -24,6 +24,7 @@ yarn add react-swipe-to-delete-ios
 ```js
 import React from 'react'
 import SwipeToDelete from 'react-swipe-to-delete-ios'
+// or: import { SwipeToDelete } from 'react-swipe-to-delete-ios'
 
 ...
 
@@ -70,7 +71,7 @@ import SwipeToDelete from 'react-swipe-to-delete-ios'
 | deleteText         | string      | "Delete" (_deleteText or deleteComponent_) |
 | deleteComponent    | node        | null (_deleteText or deleteComponent_)     |
 | disabled           | bool        | false                                      |
-| rtl                | bool        | false                                      |
+| rtl                | bool        | false (swipe right, delete button on the left) |
 | id                 | string      | ''                                         |
 | className          | string      | ''                                         |
 
@@ -89,7 +90,25 @@ Knowing the Component structure might help you customise with your own CSS.
 </div>
 ```
 
+## TypeScript
+
+The props type is exported:
+
+```ts
+import type { SwipeToDeleteProps } from "react-swipe-to-delete-ios";
+```
+
 ## Changelog
+
+### v2.2.0
+
+- fix `rtl`: the content now slides to the right and the delete button is on the left (#23)
+- fix type definitions: `deleteThreshold` and `showDeleteAction` are now in the published types (#29)
+- fix CommonJS interop: the component is available as `require(...)`, `require(...).default` and `require(...).SwipeToDelete`, so it works with Jest / ts-jest with or without `esModuleInterop` (#31)
+- new named export `SwipeToDelete` and type `SwipeToDeleteProps`
+- React 19 in peerDependencies
+- update all dev dependencies, add tests
+
 
 ### v2
 
@@ -101,4 +120,4 @@ rewrite the whole library:
 - update `README`
 - `onDeleteConfirm` is now in production
 - new props `className` and `id`
-- React > 16.18 (with Hooks) as peerDependencies
+- React >= 16.8 (with Hooks) as peerDependencies

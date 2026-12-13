@@ -5,4 +5,8 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
   root: "dev-example",
+  test: {
+    root: ".",
+    include: ["test/**/*.test.{ts,tsx}"],
+  },
 });

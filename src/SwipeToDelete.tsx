@@ -68,19 +68,27 @@ const SwipeToDelete = ({
     const root = container.current;
     root?.style.setProperty("--rstdiHeight", height + "px");
     root?.style.setProperty("--rstdiTransitionDuration", transitionDuration + "ms");
-    root?.style.setProperty("--rstdiIsRtl", rtl ? "1" : "-1");
     root?.style.setProperty("--rstdiDeleteColor", deleteColor);
     root?.style.setProperty("--rstdiDeleteWidth", deleteWidth + "px");
   }, [deleteColor, deleteWidth, height, rtl, transitionDuration]);
 
   useEffect(() => {
     const root = container.current;
-    root?.style.setProperty("--rstdiTranslate", translate * (rtl ? -1 : 1) + "px");
-    const shiftDelete = -translate >= deleteWithoutConfirmThreshold;
-    root?.style.setProperty(
-      `--rstdiButtonMargin${rtl ? "Right" : "Left"}`,
-      (shiftDelete ? containerWidth + translate : containerWidth - deleteWidth) + "px"
-    );
+    // `translate` is the physical offset of the content: negative (to the left) in LTR,
+    // positive (to the right) in RTL. `opened` is how far the content is moved, always >= 0.
+    root?.style.setProperty("--rstdiTranslate", translate + "px");
+    const opened = rtl ? translate : -translate;
+    const shiftDelete = opened >= deleteWithoutConfirmThreshold;
+    // the delete button sticks to the right edge in LTR, to the left edge in RTL,
+    // and follows the content when the swipe goes past the delete threshold
+    const buttonLeft = rtl
+      ? shiftDelete
+        ? opened - deleteWidth
+        : 0
+      : shiftDelete
+      ? containerWidth - opened
+      : containerWidth - deleteWidth;
+    root?.style.setProperty("--rstdiButtonLeft", buttonLeft + "px");
   }, [translate, deleteWidth, containerWidth, rtl, deleteWithoutConfirmThreshold]);
 
   const onMove = useCallback(
@@ -120,7 +128,7 @@ const SwipeToDelete = ({
     setDeleting(() => false);
     startTouchPosition.current = 0;
     initTranslate.current = 0;
-  }, [onDelete, transitionDuration]);
+  }, []);
 
   const onDeleteClick = useCallback(() => {
     if (onDeleteConfirm) {
@@ -138,7 +146,7 @@ const SwipeToDelete = ({
       const notShowDelete = showDeleteAction ? (rtl ? -1 : 1) * translate >= acceptableMove : true;
       const deleteWithoutConfirm = (rtl ? 1 : -1) * translate >= deleteWithoutConfirmThreshold;
       if (deleteWithoutConfirm) {
-        setTranslate(() => -containerWidth);
+        setTranslate(() => (rtl ? 1 : -1) * containerWidth);
       } else if (notShowDelete) {
         setTranslate(() => 0);
       } else if (showDelete && !deleteWithoutConfirm) {
@@ -147,7 +155,7 @@ const SwipeToDelete = ({
       setTouching(() => false);
       if (deleteWithoutConfirm) onDeleteClick();
     },
-    [containerWidth, deleteWidth, deleteWithoutConfirmThreshold, onDeleteClick, rtl, translate]
+    [containerWidth, deleteWidth, deleteWithoutConfirmThreshold, onDeleteClick, rtl, showDeleteAction, translate]
   );
 
   useEffect(() => {

@@ -4,11 +4,9 @@
   --rstdiHeight: 30px;
   --rstdiTransitionDuration: 250ms;
   --rstdiTranslate: 0px;
-  --rstdiIsRtl: 0;
   --rstdiDeleteColor: rgba(252, 58, 48, 1);
   --rstdiDeleteWidth: 75px;
-  --rstdiButtonMarginRight: 0px;
-  --rstdiButtonMarginLeft: 0px;
+  --rstdiButtonLeft: 0px;
 
   width: auto;
   position: relative;
@@ -55,16 +53,14 @@
   top: 0;
   background: var(--rstdiDeleteColor);
   font-weight: 400;
-  display: inline-flex;
-  justify-content: flex-start;
-  align-items: center;
 }
 
 .rstdi .delete button {
   width: var(--rstdiDeleteWidth);
-  transition: margin transform var(--rstdiTransitionDuration) ease-in-out;
-  margin-left: var(--rstdiButtonMarginLeft);
-  margin-right: var(--rstdiButtonMarginRight);
+  position: absolute;
+  top: 0;
+  /* physical `left` so the position does not depend on the CSS `direction` of the page */
+  left: var(--rstdiButtonLeft);
   text-align: center;
   height: 100%;
   background: transparent;
